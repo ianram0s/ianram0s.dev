@@ -1,0 +1,155 @@
+---
+import WhatsappLogo from "@phosphor-icons/core/regular/whatsapp-logo.svg";
+import wide from "../brand/assets/cut/cut-16x9.svg?raw";
+import tall from "../brand/assets/cut/cut-a4.svg?raw";
+import { textFor } from "../i18n";
+import { site } from "../site";
+import Button from "./Button.astro";
+import Cut from "./Cut.astro";
+
+const text = textFor(Astro.currentLocale);
+---
+
+<div class="hero">
+  <Cut class="art art-wide" source={wide} />
+  <Cut class="art art-tall" source={tall} />
+  <div class="intro">
+    <h1 class="title">{text.hero.title}</h1>
+    <p class="lead">{text.hero.lead}</p>
+    <Button href={site.whatsapp.url(text.whatsapp.greeting)}>
+      <WhatsappLogo class="size-6" aria-hidden="true" />
+      {text.whatsapp.label}
+    </Button>
+  </div>
+</div>
+
+<style>
+  .hero {
+    --height: 100svh;
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: var(--height);
+    /* The header sits over this space. */
+    padding-top: 4rem;
+    overflow: hidden;
+  }
+
+  .hero :global(.art) {
+    position: absolute;
+    z-index: -1;
+  }
+
+  .hero :global(.art-wide) {
+    display: none;
+  }
+
+  /* Tall screens: the proposal cover. Words first, the mark below them. */
+  .hero :global(.art-tall) {
+    inset: auto 0 0;
+    width: 100%;
+  }
+
+  .intro {
+    padding: clamp(2.5rem, 10vw, 5rem) var(--gutter) 0;
+    /* Leaves the drawing's own height free, from the top of the dot down. */
+    margin-bottom: 87vw;
+  }
+
+  .title {
+    max-width: 6.6em;
+    font-size: clamp(2.75rem, 12.4vw, 5.75rem);
+    font-weight: var(--i0-weight-heading);
+    line-height: var(--i0-leading-tight);
+    letter-spacing: var(--i0-tracking-display);
+  }
+
+  .lead {
+    max-width: 24em;
+    margin-block: 1.25rem 1.75rem;
+    color: var(--i0-text-muted);
+    font-size: clamp(1.0625rem, 2.4vw, 1.3125rem);
+    text-wrap: pretty;
+  }
+
+  /* On the smallest phones the button is almost as wide as the screen, so the cut starts lower. */
+  @media (max-width: 22rem) {
+    .intro {
+      margin-bottom: 104vw;
+    }
+  }
+
+  /* Wide screens: the brand guide's cover. The mark takes the right half and the button stands on the
+     same line as its foot, which is 290 of the drawing's 1600 units below the middle. */
+  @media (min-aspect-ratio: 11/10) and (min-width: 40rem) {
+    .hero {
+      --height: max(100svh, 34rem);
+    }
+
+    .hero :global(.art-tall) {
+      display: none;
+    }
+
+    .hero :global(.art-wide) {
+      display: block;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      translate: 0 -50%;
+    }
+
+    .intro {
+      margin: auto 0 max(2rem, calc(var(--height) / 2 - 18.125vw));
+      padding-block: 2rem 0;
+    }
+
+    .title {
+      font-size: clamp(2.75rem, 5.7vw, 7rem);
+    }
+
+    /* The other languages need more letters. Smaller type keeps their title on two lines. */
+    .title:not(:lang(en)) {
+      max-width: 10em;
+      font-size: clamp(2.25rem, 4.5vw, 5.5rem);
+    }
+
+    .lead {
+      max-width: min(21.5em, 43vw);
+      margin-block: 1.5rem 2rem;
+      font-size: clamp(1.0625rem, 1.46vw, 1.75rem);
+    }
+  }
+
+  /* A phone held sideways: smaller words, so the button is still on the first screen. */
+  @media (min-aspect-ratio: 11/10) and (min-width: 40rem) and (max-height: 30rem) {
+    .hero {
+      --height: max(100svh, 20rem);
+    }
+
+    .hero :global(.art-wide) {
+      right: 0;
+      left: auto;
+      width: 84%;
+    }
+
+    .intro {
+      margin-bottom: 1.25rem;
+      padding-top: 0.5rem;
+    }
+
+    .title {
+      font-size: clamp(2rem, 11svh, 2.75rem);
+    }
+
+    .title:not(:lang(en)) {
+      font-size: clamp(1.75rem, 8.4svh, 2.25rem);
+    }
+
+    .lead {
+      margin-block: 0.75rem 1rem;
+      font-size: 1rem;
+    }
+  }
+</style>

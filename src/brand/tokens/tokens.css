@@ -1,0 +1,83 @@
+/* ianram0s brand tokens. Generated from tokens.json by scripts/build_tokens.py: edit the JSON, not this file.
+ *
+ * Dark is the default. Put data-theme="light" on <html>, or on one section, for documents and print.
+ * accent is for text and icons; accent-fill is for buttons, with on-accent text; mark-accent is the logo's own. */
+
+@font-face { font-family: "Host Grotesk"; font-weight: 300 800; font-style: normal; font-display: swap; src: url("../assets/fonts/host-grotesk-variable.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/dm-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/dm-mono-500.woff2") format("woff2"); }
+
+:root {
+  --i0-brand-void: #0b0c0e;
+  --i0-brand-frost: #f3f4f4;
+  --i0-brand-ember: #ff5c2e;
+  --i0-font-sans: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --i0-font-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+  --i0-text-xs: 0.8125rem;
+  --i0-text-sm: 0.9375rem;
+  --i0-text-base: 1.0625rem;
+  --i0-text-lg: 1.3125rem;
+  --i0-text-xl: 1.75rem;
+  --i0-text-2xl: 2.5rem;
+  --i0-text-3xl: clamp(2.5rem, 5vw, 3.75rem);
+  --i0-text-4xl: clamp(2.75rem, 6.4vw, 5.75rem);
+  --i0-leading-tight: 1.02;
+  --i0-leading-snug: 1.2;
+  --i0-leading-body: 1.5;
+  --i0-tracking-display: -0.035em;
+  --i0-tracking-heading: -0.02em;
+  --i0-weight-body: 400;
+  --i0-weight-heading: 600;
+  --i0-radius-sm: 4px;
+  --i0-radius-md: 6px;
+  --i0-radius-lg: 10px;
+  --i0-cut-angle: 58deg;
+  --i0-cut-x: 0.53;
+  --i0-cut-y: -0.848;
+  --i0-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --i0-duration-fast: 160ms;
+  --i0-duration-cut: 480ms;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --i0-bg: #0b0c0e;
+  --i0-surface: #15171a;
+  --i0-surface-raised: #1d2024;
+  --i0-line: #2a2d31;
+  --i0-field-line: #6e737a;
+  --i0-text: #f3f4f4;
+  --i0-text-muted: #9a9ea3;
+  --i0-accent: #ff5c2e;
+  --i0-accent-soft: #2e1a14;
+  --i0-accent-fill: #ff5c2e;
+  --i0-accent-fill-hover: #ff7a54;
+  --i0-on-accent: #0b0c0e;
+  --i0-mark-accent: #ff5c2e;
+  --i0-success: #4cc38a;
+  --i0-warning: #f0c04a;
+  --i0-danger: #ff6b81;
+  --i0-info: #7db4ff;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --i0-bg: #f5f6f6;
+  --i0-surface: #ffffff;
+  --i0-surface-raised: #ffffff;
+  --i0-line: #d5d8da;
+  --i0-field-line: #7b8187;
+  --i0-text: #0b0c0e;
+  --i0-text-muted: #5b6066;
+  --i0-accent: #c2370b;
+  --i0-accent-soft: #fce6de;
+  --i0-accent-fill: #ff5c2e;
+  --i0-accent-fill-hover: #ff7a54;
+  --i0-on-accent: #0b0c0e;
+  --i0-mark-accent: #eb430f;
+  --i0-success: #17714a;
+  --i0-warning: #7a5300;
+  --i0-danger: #b3203f;
+  --i0-info: #1f5fbf;
+}

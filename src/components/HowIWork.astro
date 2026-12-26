@@ -1,0 +1,210 @@
+---
+import { textFor } from "../i18n";
+
+const { title, steps } = textFor(Astro.currentLocale).howIWork;
+---
+
+<section id="how-i-work" aria-labelledby="how-i-work-title" class="how bg-surface">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="climb">
+      <h2 id="how-i-work-title" class="heading">{title}</h2>
+      <ol data-step="1">
+        {
+          steps.map(({ name, result }) => (
+            <li>
+              <h3 class="subheading">{name}</h3>
+              <p class="mt-2 max-w-[26em] text-pretty text-muted">{result}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startCircuit } from "../circuit/draw";
+
+  const section = document.getElementById("how-i-work");
+  if (section) startCircuit(section);
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    padding: clamp(4.5rem, 11vw, 10rem) var(--gutter);
+  }
+
+  canvas {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .climb {
+    position: relative;
+  }
+
+  .climb h2 {
+    max-width: 9em;
+  }
+
+  .climb ol {
+    display: grid;
+    gap: 2.25rem;
+    margin-top: 3rem;
+  }
+
+  .climb li {
+    border-top: 1px solid var(--i0-field-line);
+    padding-top: 1.25rem;
+  }
+
+  /* Without JavaScript, one line climbs from step to step at the brand's 58 degrees. */
+  @media (min-width: 64rem) {
+    .climb {
+      --rise: clamp(6.25rem, 9vw, 8rem);
+      --run: calc(var(--rise) / tan(var(--i0-cut-angle)));
+
+      display: grid;
+    }
+
+    /* The title takes the corner that the climb leaves free. */
+    .climb > * {
+      grid-area: 1 / 1;
+    }
+
+    .climb ol {
+      grid-template-columns: repeat(4, 1fr);
+      align-items: start;
+      gap: 0 var(--run);
+      margin-top: 0;
+    }
+
+    .climb li {
+      position: relative;
+      margin-top: calc(var(--rise) * var(--below));
+    }
+
+    .climb li:nth-child(1) {
+      --below: 3;
+    }
+
+    .climb li:nth-child(2) {
+      --below: 2;
+    }
+
+    .climb li:nth-child(3) {
+      --below: 1;
+    }
+
+    .climb li:nth-child(4) {
+      --below: 0;
+    }
+
+    .climb li + li::before {
+      content: "";
+      position: absolute;
+      top: calc(var(--rise) - 1px);
+      left: calc(var(--run) * -1);
+      width: calc(var(--rise) / sin(var(--i0-cut-angle)));
+      height: 1px;
+      background: var(--i0-field-line);
+      transform: rotate(calc(var(--i0-cut-angle) * -1));
+      transform-origin: 0 50%;
+    }
+  }
+
+  /* With JavaScript the circuit replaces that line. */
+  @media (scripting: enabled) and (min-width: 64rem) {
+    canvas {
+      display: block;
+    }
+
+    .climb li {
+      border-color: transparent;
+    }
+
+    .climb li + li::before {
+      content: none;
+    }
+  }
+
+  /* The section holds still while the scroll builds it. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and ((min-height: 36rem) or ((min-height: 31rem) and (max-width: 63.99rem))) {
+    .how {
+      height: 420svh;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding-block: clamp(4rem, 12svh, 9rem);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .climb h3 {
+      color: var(--i0-text-muted);
+      transition: color 320ms var(--i0-ease);
+    }
+
+    ol[data-step="1"] li:nth-child(-n + 1) h3,
+    ol[data-step="2"] li:nth-child(-n + 2) h3,
+    ol[data-step="3"] li:nth-child(-n + 3) h3,
+    ol[data-step="4"] li:nth-child(-n + 4) h3 {
+      color: var(--i0-text);
+    }
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 36rem) and (min-width: 64rem) {
+    .climb {
+      --rise: clamp(6.5rem, 16.5svh, 12rem);
+    }
+  }
+
+  /* On a phone the steps take turns in one place, under the drawing. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 31rem) and (max-width: 63.99rem) {
+    .how {
+      height: 340svh;
+    }
+
+    .stage {
+      padding-block: clamp(2.5rem, 9svh, 6rem);
+    }
+
+    .climb {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .climb ol {
+      gap: 0;
+      margin: 0;
+    }
+
+    .climb li {
+      grid-area: 1 / 1;
+      border: 0;
+      padding: 0;
+      opacity: 0;
+      transition: opacity 320ms var(--i0-ease);
+    }
+
+    ol[data-step="1"] li:nth-child(1),
+    ol[data-step="2"] li:nth-child(2),
+    ol[data-step="3"] li:nth-child(3),
+    ol[data-step="4"] li:nth-child(4) {
+      opacity: 1;
+    }
+  }
+</style>

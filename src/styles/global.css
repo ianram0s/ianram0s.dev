@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "../brand/tokens/tokens.css";
+@import "../brand/tokens/tailwind.css";
+
+:root {
+  /* The left edge shared by every section, taken from the brand guide's cover. */
+  --gutter: clamp(1.25rem, 6.95vw, 8rem);
+}
+
+@layer base {
+  html {
+    background: var(--i0-bg);
+    scroll-behavior: smooth;
+    scrollbar-color: var(--i0-field-line) var(--i0-bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--i0-font-sans);
+    font-size: var(--i0-text-base);
+    line-height: var(--i0-leading-body);
+    color: var(--i0-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--i0-text);
+    outline-offset: 4px;
+    border-radius: var(--i0-radius-sm);
+  }
+
+  ::selection {
+    background: var(--i0-text);
+    color: var(--i0-bg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility heading {
+  font-weight: var(--i0-weight-heading);
+  font-size: var(--i0-text-3xl);
+  line-height: 1.05;
+  letter-spacing: var(--i0-tracking-display);
+  text-wrap: balance;
+}
+
+@utility subheading {
+  font-weight: var(--i0-weight-heading);
+  font-size: var(--i0-text-lg);
+  line-height: var(--i0-leading-snug);
+  letter-spacing: var(--i0-tracking-heading);
+}
+
+@utility section {
+  padding-inline: var(--gutter);
+  padding-block: clamp(4.5rem, 11vw, 10rem);
+}

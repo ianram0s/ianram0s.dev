@@ -1,0 +1,8 @@
+*
+!src
+!public
+!astro.config.ts
+!bun.lock
+!package.json
+!server.ts
+!tsconfig.json

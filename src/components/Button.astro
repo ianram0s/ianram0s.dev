@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  /** Ember marks one thing per view, so use `main` once per screen. */
+  look?: "main" | "outline";
+}
+
+const { href, look = "outline", class: className, ...rest } = Astro.props;
+---
+
+{/* biome-ignore lint/a11y/useAnchorContent: the text comes in through the slot */}
+<a
+  href={href}
+  class:list={[
+    "inline-flex min-h-13 items-center gap-2.5 rounded-md px-5.5 font-semibold whitespace-nowrap transition-[background-color,border-color,transform] duration-(--i0-duration-fast) ease-brand active:translate-y-px",
+    look === "main"
+      ? "bg-ember text-on-ember hover:bg-ember-hover"
+      : "border border-field-line text-ink hover:border-ink hover:bg-surface",
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</a>

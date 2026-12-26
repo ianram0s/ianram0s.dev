@@ -1,0 +1,56 @@
+---
+import About from "../../components/About.astro";
+import Contact from "../../components/Contact.astro";
+import Footer from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import Hero from "../../components/Hero.astro";
+import HowIWork from "../../components/HowIWork.astro";
+import WhatIDo from "../../components/WhatIDo.astro";
+import { languages, textFor } from "../../i18n";
+import Page from "../../layouts/Page.astro";
+import { site } from "../../site";
+
+// One page per language: English at /, the others at /pt/ and /fr/.
+export const getStaticPaths = () =>
+  languages.map(({ code }) => ({
+    params: { lang: code === "en" ? undefined : code },
+  }));
+
+const text = textFor(Astro.currentLocale);
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  alternateName: site.handle,
+  url: Astro.site,
+  image: new URL("/icon-512.png", Astro.site),
+  email: site.email,
+  jobTitle: text.role,
+  knowsLanguage: languages.map(({ lang }) => lang),
+  worksFor: {
+    "@type": "Organization",
+    name: site.doctoriza.name,
+    url: site.doctoriza.url,
+  },
+  sameAs: [site.github],
+};
+---
+
+<Page>
+  {
+    languages.map(({ code, home }) => (
+      <link slot="head" rel="alternate" hreflang={code} href={new URL(home, Astro.site)} />
+    ))
+  }
+  <link slot="head" rel="alternate" hreflang="x-default" href={Astro.site} />
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+  <Header class="absolute inset-x-0 top-0 z-10" />
+  <main id="content" tabindex="-1">
+    <Hero />
+    <WhatIDo />
+    <About />
+    <HowIWork />
+    <Contact />
+  </main>
+  <Footer />
+</Page>

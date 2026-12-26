@@ -1,0 +1,32 @@
+[tools]
+bun = "1.4.4"
+gitleaks = "8.30.1"
+
+[tasks.dev]
+description = "Open the site while you edit it: http://localhost:4321"
+run = "bun run dev"
+
+[tasks.build]
+run = "bun run build"
+
+[tasks.lint]
+run = "bun run lint"
+
+[tasks.typecheck]
+run = "bun run typecheck"
+
+[tasks.test]
+description = "Starts the built site and tests what it answers"
+depends = ["build"]
+run = "bun run test"
+
+[tasks.secrets]
+run = "gitleaks git --no-banner --redact"
+
+[tasks.check]
+description = "Everything that must pass before a push. The parts run at the same time"
+depends = ["lint", "typecheck", "test", "secrets"]
+
+[tasks.image]
+description = "Build the container image, with the version in package.json"
+run = 'docker build -t "ghcr.io/ianram0s/ianram0s.dev:$(bun -p "require(\"./package.json\").version")" .'

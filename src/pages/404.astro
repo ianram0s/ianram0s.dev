@@ -1,0 +1,24 @@
+---
+import Button from "../components/Button.astro";
+import Header from "../components/Header.astro";
+import { textFor } from "../i18n";
+import Page from "../layouts/Page.astro";
+
+// Made on request, so a wrong address under /pt/ or /fr/ gets an answer in that language.
+export const prerender = false;
+
+const { home, notFound } = textFor(Astro.currentLocale);
+---
+
+<Page title={`${notFound.title} | ianram0s`} hidden>
+  <div class="flex min-h-svh flex-col">
+    <Header />
+    <main id="content" tabindex="-1" class="section my-auto">
+      <h1 class="heading">{notFound.title}</h1>
+      <p class="mt-6 max-w-[30em] text-(length:--i0-text-lg) text-pretty text-muted">
+        {notFound.text}
+      </p>
+      <Button class="mt-9" href={home}>{notFound.back}</Button>
+    </main>
+  </div>
+</Page>

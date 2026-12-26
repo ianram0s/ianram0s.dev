@@ -1,0 +1,31 @@
+---
+import ArrowUpRight from "@phosphor-icons/core/regular/arrow-up-right.svg";
+import Doctoriza from "../assets/doctoriza-logo-white.svg";
+import { textFor } from "../i18n";
+import { site } from "../site";
+import Button from "./Button.astro";
+import Flow from "./Flow.astro";
+
+const { about } = textFor(Astro.currentLocale);
+---
+
+<section
+  id="about"
+  aria-labelledby="about-title"
+  class="section grid items-center gap-x-[7vw] gap-y-16 lg:grid-cols-[5fr_7fr]"
+>
+  <div>
+    <h2 id="about-title" class="heading">
+      {about.title}{" "}
+      <Doctoriza class="mt-[0.28em] block h-[0.92em] w-auto" />
+    </h2>
+    <p class="mt-8 max-w-[30em] text-(length:--i0-text-lg) text-pretty text-muted">
+      {about.text}
+    </p>
+    <Button class="mt-9" href={site.doctoriza.url} hreflang="pt-BR">
+      {about.visit}
+      <ArrowUpRight class="size-5" aria-hidden="true" />
+    </Button>
+  </div>
+  <Flow />
+</section>

@@ -1,0 +1,298 @@
+---
+// How Doctoriza works, as three layers: the conversation, the AI agent and the clinic's schedule. A message goes
+// down through them, a time gets booked and the answer comes back up. Without motion it shows the finished state.
+import CalendarCheck from "@phosphor-icons/core/regular/calendar-check.svg";
+import ChatText from "@phosphor-icons/core/regular/chat-text.svg";
+import Cpu from "@phosphor-icons/core/regular/cpu.svg";
+import { textFor } from "../i18n";
+
+const { drawing, layers } = textFor(Astro.currentLocale).about;
+
+const width = 480;
+const depth = 112;
+const left = 74;
+const tops = [34, 218, 402];
+const lean = 1 / Math.tan((58 * Math.PI) / 180);
+
+// A layer is a flat rectangle leaned until its sides rise at the brand's 58 degrees.
+const layer = (i: number) => `matrix(1 0 ${-lean} 1 ${left} ${tops[i]})`;
+/** Where a point of a layer ends up in the picture. */
+const at = (i: number, u: number, v: number) => `${(left + u - v * lean).toFixed(1)} ${(tops[i] ?? 0) + v}`;
+/** The point of a layer, `v` down its slope, that sits right below `x`. */
+const under = (x: number, v: number) => x - left + v * lean;
+
+const chip = { u: 280, v: 18, width: 100, height: 76 };
+const edge = { right: chip.u + chip.width, bottom: chip.v + chip.height };
+const three = [0, 1, 2];
+// Where the bundles between the first two layers run.
+const down = (i: number) => 256 + i * 7;
+const up = (i: number) => 440 + i * 7;
+
+// Each bundle has three lines. The signal uses the middle one.
+const asks = three.map((i) => {
+  const [x, v] = [down(i), 56 - i * 8];
+  return `M${at(0, under(x, depth), depth)}V${(tops[1] ?? 0) + v}L${at(1, chip.u, v)}`;
+});
+const answers = three.map((i) => {
+  const [x, v] = [up(i), 56 + i * 8];
+  return `M${at(1, edge.right, v)}L${at(1, under(x, v), v)}V${(tops[0] ?? 0) + depth}`;
+});
+const lookups = three.map((i) => {
+  const u = chip.u + 16 + i * 7;
+  return `M${at(1, u, edge.bottom)}L${at(1, u, depth)}V${(tops[2] ?? 0) + 12}`;
+});
+const results = three.map((i) => {
+  const u = edge.right - 30 + i * 7;
+  return `M${left + u - depth * lean} ${(tops[2] ?? 0) + 12}V${(tops[1] ?? 0) + depth}L${at(1, u, edge.bottom)}`;
+});
+const pads = [
+  ...three.map((i) => [under(down(i), 56 - i * 8), 56 - i * 8]),
+  ...three.map((i) => [under(up(i), 56 + i * 8), 56 + i * 8]),
+  ...three.map((i) => [36, 22 + i * 8]),
+] as [number, number][];
+const ports = [...lookups, ...results].map((_, i) => {
+  const u = i < 3 ? chip.u + 16 + i * 7 : edge.right - 30 + (i - 3) * 7;
+  return under(left + u - depth * lean, 12);
+});
+
+const chats = three.map((i) => ({ v: 16 + i * 32, name: [58, 44, 66][i], text: [96, 82, 74][i] }));
+const taken = ["0-0", "0-1", "1-2", "2-0", "2-1", "2-3", "3-1", "4-0", "4-2", "4-3", "5-1", "5-2"];
+const slots = Array.from({ length: 24 }, (_, i) => {
+  const [column, row] = [Math.floor(i / 4), i % 4];
+  return { u: 16 + column * 75, v: 26 + row * 20, taken: taken.includes(`${column}-${row}`), booked: i === 12 };
+});
+---
+
+<figure class="flow" id="flow">
+  <svg
+    viewBox="0 0 560 526"
+    role="img"
+    aria-label={drawing}
+  >
+    <g transform={layer(2)}>
+      <rect class="base" {width} height={depth} rx="8" transform={`matrix(1 0 0 1 ${8 * lean} 8)`}></rect>
+      <rect class="sheet" {width} height={depth} rx="8"></rect>
+      {
+        slots.map(({ u, v, taken, booked }) => (
+          <rect
+            class:list={["slot", { taken, booked }]}
+            data-free={taken ? undefined : ""}
+            x={u}
+            y={v}
+            width="69"
+            height="15"
+            rx="3"
+          />
+        ))
+      }
+    </g>
+    <g class="wire">{[...lookups, ...results].map((d) => <path d={d} />)}</g>
+    <g transform={layer(2)}>{ports.map((u) => <rect class="pad" x={u - 2.5} y="9.5" width="5" height="5" />)}</g>
+    <path class="signal" data-part="lookup" pathLength="1" d={lookups[1]}></path>
+    <path class="signal" data-part="result" pathLength="1" d={results[1]}></path>
+
+    <g transform={layer(1)}>
+      <rect class="base" {width} height={depth} rx="8" transform={`matrix(1 0 0 1 ${8 * lean} 8)`}></rect>
+      <rect class="sheet" {width} height={depth} rx="8"></rect>
+      {
+        three.map((i) => (
+          <path class="wire" d={`M${chip.u + 16 + i * 7} ${edge.bottom}V${depth}M${edge.right - 30 + i * 7} ${edge.bottom}V${depth}`} />
+        ))
+      }
+      {three.map((i) => <path class="wire" d={`M${chip.u} ${70 + i * 8}H${128 - i * 8}V${22 + i * 8}H36`} />)}
+      <rect class="chip" x={chip.u} y={chip.v} width={chip.width} height={chip.height} rx="6"></rect>
+      {
+        Array.from({ length: 10 }, (_, column) => (
+          <g data-part="thought">
+            {Array.from({ length: 7 }, (_, row) => (
+              <rect
+                class:list={["cell", { lit: (column * 5 + row * 3) % 7 < 3 }]}
+                x={chip.u + 8 + column * 9}
+                y={chip.v + 9 + row * 9}
+                width="4"
+                height="4"
+              />
+            ))}
+          </g>
+        ))
+      }
+    </g>
+    <g class="wire">{[...asks, ...answers].map((d) => <path d={d} />)}</g>
+    <g transform={layer(1)}>{pads.map(([u, v]) => <rect class="pad" x={u - 2.5} y={v - 2.5} width="5" height="5" />)}</g>
+    <path class="signal" data-part="ask-line" pathLength="1" d={asks[1]}></path>
+    <path class="signal" data-part="answer-line" pathLength="1" d={answers[1]}></path>
+
+    <g transform={layer(0)}>
+      <rect class="base" {width} height={depth} rx="8" transform={`matrix(1 0 0 1 ${8 * lean} 8)`}></rect>
+      <rect class="sheet" {width} height={depth} rx="8"></rect>
+      {
+        chats.map(({ v, name, text }, i) => (
+          <g class:list={{ open: i === 0 }}>
+            <rect class="face" x="16" y={v} width="16" height="16" rx="4" />
+            <rect class="ink" x="40" y={v + 2} width={name} height="4" rx="1" />
+            <rect class="ink faint" x="40" y={v + 11} width={text} height="3" rx="1" />
+          </g>
+        ))
+      }
+      <path class="wire" d={`M164 0V${depth}`}></path>
+      <rect class="bubble" x="180" y="10" width="112" height="18" rx="4"></rect>
+      <rect class="ink faint" x="190" y="17.5" width="84" height="3" rx="1"></rect>
+      <rect class="bubble" x="336" y="35" width="128" height="18" rx="4"></rect>
+      <rect class="ink faint" x="346" y="42.5" width="98" height="3" rx="1"></rect>
+      <g data-part="ask">
+        {three.map((i) => <path class="wire" d={`M${under(down(i), depth)} 78V${depth}`} />)}
+        <rect class="bubble new" x="180" y="60" width="136" height="18" rx="4"></rect>
+        <rect class="ink" x="190" y="67.5" width="106" height="3" rx="1"></rect>
+      </g>
+      <g data-part="answer">
+        {three.map((i) => <path class="wire" d={`M${under(up(i), depth)} 103V${depth}`} />)}
+        <rect class="bubble reply" x="352" y="85" width="112" height="18" rx="4"></rect>
+        <rect class="ink dark" x="362" y="92.5" width="86" height="3" rx="1"></rect>
+      </g>
+    </g>
+  </svg>
+  <ul>
+    <li><ChatText aria-hidden="true" />{layers.conversation}</li>
+    <li><Cpu aria-hidden="true" />{layers.agent}</li>
+    <li><CalendarCheck aria-hidden="true" />{layers.schedule}</li>
+  </ul>
+</figure>
+
+<script>
+  import { startFlow } from "../flow";
+
+  const figure = document.getElementById("flow");
+  if (figure) startFlow(figure);
+</script>
+
+<style>
+  .flow {
+    position: relative;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Each name stands on the back edge of its layer, whatever the size of the picture. */
+  ul {
+    position: absolute;
+    inset: 0;
+    font-size: var(--i0-text-sm);
+  }
+
+  li {
+    position: absolute;
+    left: 13.2%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    translate: 0 calc(-100% - 0.5rem);
+  }
+
+  li:nth-child(1) {
+    top: 6.5%;
+  }
+
+  li:nth-child(2) {
+    top: 41.4%;
+  }
+
+  li:nth-child(3) {
+    top: 76.4%;
+  }
+
+  @media (max-width: 40rem) {
+    li {
+      gap: 0.375rem;
+    }
+  }
+
+  li :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--i0-text-muted);
+  }
+
+  .base,
+  .sheet,
+  .chip {
+    stroke: var(--i0-field-line);
+  }
+
+  .base {
+    fill: var(--i0-bg);
+  }
+
+  .sheet {
+    fill: var(--i0-surface);
+  }
+
+  .chip {
+    fill: var(--i0-bg);
+  }
+
+  .wire {
+    fill: none;
+    stroke: var(--i0-field-line);
+  }
+
+  .pad,
+  .cell,
+  .faint {
+    fill: var(--i0-field-line);
+  }
+
+  .lit,
+  .ink:not(.faint, .dark),
+  .reply {
+    fill: var(--i0-text);
+  }
+
+  .dark {
+    fill: var(--i0-bg);
+  }
+
+  .face {
+    fill: var(--i0-line);
+  }
+
+  .open .face {
+    fill: var(--i0-text);
+  }
+
+  .bubble:not(.reply) {
+    fill: var(--i0-bg);
+    stroke: var(--i0-line);
+  }
+
+  .bubble.new {
+    stroke: var(--i0-text);
+  }
+
+  .slot {
+    fill: transparent;
+    stroke: var(--i0-line);
+  }
+
+  .slot.taken {
+    fill: var(--i0-line);
+  }
+
+  .slot.booked {
+    fill: var(--i0-accent-fill);
+    stroke: var(--i0-accent-fill);
+  }
+
+  /* A short dash that waits just before the start of its line. */
+  .signal {
+    fill: none;
+    stroke: var(--i0-text);
+    stroke-width: 2.5;
+    stroke-dasharray: 0.3 2;
+    stroke-dashoffset: 0.3;
+  }
+</style>

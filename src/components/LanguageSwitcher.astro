@@ -1,0 +1,79 @@
+---
+// One flag that opens the list of languages. It is a plain disclosure, so it also works without JavaScript.
+import CaretDown from "@phosphor-icons/core/regular/caret-down.svg";
+import Check from "@phosphor-icons/core/regular/check.svg";
+import brazil from "circle-flags/flags/br.svg";
+import france from "circle-flags/flags/fr.svg";
+import unitedStates from "circle-flags/flags/us.svg";
+import { languages, textFor } from "../i18n";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const flags: Record<string, { src: string }> = {
+  en: unitedStates,
+  pt: brazil,
+  fr: france,
+};
+const { code: current, name, header } = textFor(Astro.currentLocale);
+---
+
+<details id="language" class:list={["group relative", className]}>
+  <summary
+    class="flex h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-1.5 text-muted transition-colors duration-(--i0-duration-fast) hover:text-ink [&::-webkit-details-marker]:hidden"
+  >
+    <span class="sr-only">{header.language}: {name}</span>
+    <img src={flags[current]?.src} alt="" width="20" height="20" />
+    <CaretDown
+      class="size-3 transition-transform duration-(--i0-duration-fast) group-open:rotate-180 motion-reduce:transition-none"
+      aria-hidden="true"
+    />
+  </summary>
+  <nav
+    aria-label={header.language}
+    class="absolute top-full right-0 mt-1 w-48 rounded-lg border border-line bg-surface px-5 py-2"
+  >
+    <ul class="divide-y divide-line">
+      {
+        languages.map(({ code, lang, name, home }) => (
+          <li>
+            <a
+              class="flex min-h-12 items-center gap-3 text-(length:--i0-text-sm) text-muted transition-colors duration-(--i0-duration-fast) hover:text-ink aria-[current]:text-ink"
+              href={home}
+              {lang}
+              hreflang={code}
+              aria-current={code === current ? "true" : undefined}
+            >
+              <img src={flags[code]?.src} alt="" width="20" height="20" />
+              {name}
+              {code === current && <Check class="ml-auto size-4" aria-hidden="true" />}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</details>
+
+<script>
+  // Closes like any menu: a tap outside, the Escape key or moving the focus away.
+  const switcher = document.querySelector<HTMLDetailsElement>("#language");
+  if (switcher) {
+    const outside = (target: EventTarget | null) =>
+      target instanceof Node && !switcher.contains(target);
+    document.addEventListener("pointerdown", ({ target }) => {
+      if (outside(target)) switcher.open = false;
+    });
+    switcher.addEventListener("focusout", ({ relatedTarget }) => {
+      if (outside(relatedTarget)) switcher.open = false;
+    });
+    switcher.addEventListener("keydown", ({ key }) => {
+      if (key !== "Escape" || !switcher.open) return;
+      switcher.open = false;
+      switcher.querySelector("summary")?.focus();
+    });
+  }
+</script>

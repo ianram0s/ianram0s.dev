@@ -1,0 +1,16 @@
+---
+import GithubLogo from "@phosphor-icons/core/regular/github-logo.svg";
+import Lockup from "../brand/assets/lockup/ian-ramos-horizontal-on-dark.svg";
+import { site } from "../site";
+---
+
+<footer class="flex flex-wrap items-center justify-between gap-8 border-t border-line px-(--gutter) py-10">
+  <Lockup class="h-auto w-44" aria-label={site.name} role="img" />
+  <a
+    class="inline-flex min-h-11 items-center gap-2 text-(length:--i0-text-sm) text-muted transition-colors duration-(--i0-duration-fast) hover:text-ink"
+    href={site.github}
+  >
+    <GithubLogo class="size-5" aria-hidden="true" />
+    GitHub
+  </a>
+</footer>

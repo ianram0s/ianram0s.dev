@@ -1,0 +1,80 @@
+---
+import List from "@phosphor-icons/core/regular/list.svg";
+import Logo from "../brand/assets/special/ianram0s-dotted-1-on-dark.svg";
+import { textFor } from "../i18n";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const { home, header } = textFor(Astro.currentLocale);
+const links = [
+  { href: `${home}#what-i-do`, label: header.whatIDo },
+  { href: `${home}#about`, label: header.about },
+  { href: `${home}#how-i-work`, label: header.howIWork },
+  { href: `${home}#contact`, label: header.contact },
+];
+---
+
+{/* Everything stays by the logo, so nothing ever sits on the ember side. */}
+<header class:list={["flex items-center px-(--gutter) pt-6 lg:pt-9", className]}>
+  <a class="flex min-h-11 shrink-0 items-center" href={home}>
+    <span class="sr-only">{header.logo}</span>
+    {/* The 0 and the dot are taller than the other letters, so the file's middle is not the word's middle. */}
+    <Logo class="h-[1.5625rem] w-auto -translate-y-[13.5%] lg:h-[1.875rem]" aria-hidden="true" />
+  </a>
+  <nav aria-label={header.sections} class="ml-10 hidden md:block lg:ml-14">
+    <ul class="flex gap-5 lg:gap-7 text-(length:--i0-text-sm)">
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a
+              class="inline-flex min-h-11 items-center whitespace-nowrap text-muted transition-colors duration-(--i0-duration-fast) hover:text-ink"
+              href={href}
+            >
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <LanguageSwitcher class="ml-auto sm:ml-6 lg:ml-8" />
+  <button
+    class="-mr-2 grid size-11 cursor-pointer place-items-center rounded-md sm:ml-2 md:hidden"
+    type="button"
+    popovertarget="menu"
+  >
+    <span class="sr-only">{header.menu}</span>
+    <List class="size-7" aria-hidden="true" />
+  </button>
+  <nav
+    id="menu"
+    popover
+    aria-label={header.menu}
+    class="absolute top-19 right-(--gutter) left-auto w-60 rounded-lg border border-line bg-surface px-5 py-2 text-ink sm:right-auto sm:left-(--gutter) md:hidden"
+  >
+    <ul class="divide-y divide-line">
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a class="flex min-h-13 items-center" href={href}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // A link to a section on the same page doesn't close the menu by itself.
+  const menu = document.getElementById("menu");
+  menu?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) menu.hidePopover();
+  });
+</script>

@@ -1,0 +1,40 @@
+---
+import WhatsappLogo from "@phosphor-icons/core/regular/whatsapp-logo.svg";
+import { textFor } from "../i18n";
+import { site } from "../site";
+import Button from "./Button.astro";
+
+const text = textFor(Astro.currentLocale);
+---
+
+<section id="contact" aria-labelledby="contact-title" class="section">
+  <h2 id="contact-title" class="big">{text.contact.title}</h2>
+  <p class="mt-7 max-w-[32em] text-(length:--i0-text-lg) text-pretty text-muted">
+    {text.contact.text}
+  </p>
+  <div class="mt-10 flex flex-wrap items-center gap-x-10 gap-y-5">
+    <Button look="main" href={site.whatsapp.url(text.whatsapp.greeting)}>
+      <WhatsappLogo class="size-6" aria-hidden="true" />
+      {text.whatsapp.label}
+    </Button>
+    <ul class="flex flex-wrap gap-x-10 font-mono text-(length:--i0-text-sm) text-muted">
+      <li class="flex min-h-11 items-center whitespace-nowrap">{site.whatsapp.number}</li>
+      <li>
+        <a class="inline-flex min-h-11 items-center transition-colors duration-(--i0-duration-fast) hover:text-ink" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .big {
+    max-width: 9em;
+    font-size: var(--i0-text-4xl);
+    font-weight: var(--i0-weight-heading);
+    line-height: var(--i0-leading-tight);
+    letter-spacing: var(--i0-tracking-display);
+    text-wrap: balance;
+  }
+</style>

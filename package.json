@@ -1,0 +1,31 @@
+{
+  "name": "ianram0s.dev",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "dev": "bun --bun astro dev",
+    "build": "bun --bun astro build",
+    "start": "bun server.ts",
+    "lint": "biome check . --error-on-warnings",
+    "format": "biome check --write .",
+    "typecheck": "bun --bun astro check --minimumFailingSeverity warning",
+    "test": "NODE_ENV=test bun test"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.2.2",
+    "@astrojs/sitemap": "3.7.8",
+    "@phosphor-icons/core": "2.1.1",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.3",
+    "circle-flags": "2.8.3",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.3",
+    "@types/bun": "1.4.4",
+    "typescript": "^6"
+  }
+}

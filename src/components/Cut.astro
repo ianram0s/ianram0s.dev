@@ -1,0 +1,117 @@
+---
+// The brand's cut page, drawn from the kit's own files. The parts are only separated so they can move
+// once on load, and the ember side is carried past the file's edges so it fills any screen.
+interface Props {
+  source: string;
+  class?: string;
+}
+
+const { source, class: className } = Astro.props;
+
+const viewBox = source.match(/viewBox="([^"]+)"/)?.[1];
+const [panel, light, dot, lower] = [
+  ...source.matchAll(/<path fill="[^"]+" d="([^"]+)"/g),
+].map((match) => match[1]);
+const [body, upper] = light?.match(/M[^M]+/g) ?? [];
+
+// The panel's slanted side goes from (x1, 0) to (x2, height).
+const [, x1, height, x2] =
+  panel?.match(/^M([\d.]+) 0H[\d.]+V([\d.]+)H([\d.]+)Z$/) ?? [];
+if (!viewBox || !body || !upper || !dot || !lower || !x1 || !x2 || !height) {
+  throw new Error("The cut file changed shape. Check src/brand/assets/cut/.");
+}
+
+const reach = 4;
+const run = Number(x1) - Number(x2);
+const side = [
+  `M${Number(x1) + run * reach} ${-reach * Number(height)}`,
+  `H${Number(x1) + run * reach * 4}`,
+  `V${(reach + 1) * Number(height)}`,
+  `H${Number(x2) - run * reach}Z`,
+].join("");
+---
+
+<svg class:list={["cut", className]} viewBox={viewBox} aria-hidden="true">
+  <path class="panel ember" d={side} />
+  <path class="frost" d={body} />
+  <path class="dot ember" d={dot} />
+  <path class="upper frost" d={upper} />
+  <path class="lower void" d={lower} />
+</svg>
+
+<style>
+  .cut {
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ember {
+    fill: var(--i0-brand-ember);
+  }
+
+  .frost {
+    fill: var(--i0-brand-frost);
+  }
+
+  .void {
+    fill: var(--i0-brand-void);
+  }
+
+  /* Plays once: the ember side slices in at 58 degrees, the two halves of the zero slide into place
+     along the cut, and the dot lands. Same moves as the kit's own animation. */
+  @media (prefers-reduced-motion: no-preference) {
+    .panel,
+    .upper,
+    .lower,
+    .dot {
+      animation: var(--i0-duration-cut) var(--i0-ease) both;
+    }
+
+    .panel {
+      animation-name: slice;
+      animation-duration: calc(var(--i0-duration-cut) * 1.5);
+    }
+
+    .upper {
+      animation-name: slide-up;
+      animation-delay: 160ms;
+    }
+
+    .lower {
+      animation-name: slide-down;
+      animation-delay: 160ms;
+    }
+
+    .dot {
+      animation-name: land;
+      animation-delay: 420ms;
+    }
+  }
+
+  @keyframes slice {
+    from {
+      transform: translate(848px, 530px);
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      transform: translate(-64.5px, 103.2px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-down {
+    from {
+      transform: translate(64.5px, -103.2px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes land {
+    from {
+      transform: translateY(-122px);
+      opacity: 0;
+    }
+  }
+</style>
