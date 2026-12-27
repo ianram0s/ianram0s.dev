@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { version } from "../package.json";
 import { languages, textFor } from "../src/i18n";
 import { startSite } from "./server";
 
@@ -20,10 +21,11 @@ beforeAll(async () => {
 
 afterAll(() => site.child.kill());
 
-test("/health answers 200 while the home page works", async () => {
+test("/health answers 200 and the version while the home page works", async () => {
   const response = await fetch(`${site.url}/health`);
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.text()).toBe(`ok ${version}`);
 });
 
 test("/health fails when the home page is missing, so a broken release gets no visitors", async () => {
