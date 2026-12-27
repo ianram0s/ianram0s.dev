@@ -23,7 +23,7 @@ mise run image    # the container, tagged with the version in package.json
 | `src/components/` | One file for each section |
 | `src/brand/` | Copied from the brand kit. Change it there, then copy it again |
 | `server.ts` | Starts the site, adds security headers and stops cleanly |
-| `src/pages/health.ts` | Answers 200 only while the home page works |
+| `src/pages/health.ts` | Answers 200 and the version, only while the home page works |
 
 ## Languages
 
